@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Corazón Rojo e Infinito Blanco · ASCII</title>
+  <style>
+    :root {
+      --bg-fallback: #f294bb;
+      --hud-text: #7a0019;
+      --hud-muted: #9e1131;
+      --hud-line: rgba(180, 0, 34, 0.36);
+      --btn-bg: rgba(255, 255, 255, 0.42);
+      --btn-bg-hover: rgba(255, 255, 255, 0.68);
+      --btn-border: rgba(180, 0, 34, 0.38);
+      --dot-color: #e60023;
+      --code-bg: rgba(112, 8, 42, 0.20);
+      --code-border: rgba(180, 0, 34, 0.28);
+      --code-ln: rgba(122, 0, 25, 0.55);
+      --code-text: #590418;
+      --code-kw: #b80022;
+      --code-fn: #8c0020;
+      --code-num: #cc0028;
+      --code-cm: rgba(122, 0, 25, 0.56);
+      --code-active-bg: rgba(220, 0, 36, 0.19);
+      --code-active-bar: #e60023;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-fallback);
+      font-family: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace;
+      color: var(--hud-text);
+      user-select: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .top-badge {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--hud-text);
+      opacity: 0.92;
+      pointer-events: none;
+      letter-spacing: 0.02em;
+      z-index: 5;
+    }
+
+    .top-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dot-color);
+      box-shadow: 0 0 9px var(--dot-color);
+      animation: pulseDot 0.83s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.72); opacity: 0.52; }
+    }
+
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 6px max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .dock-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 0 2px;
+    }
+
+    .hud-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: clamp(10.5px, 2.2vw, 12.5px);
+      line-height: 1.28;
+    }
+
+    .hud-strong {
+      font-weight: 700;
+      color: var(--hud-text);
+    }
+
+    .hud-muted {
+      color: var(--hud-muted);
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      pointer-events: auto;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--hud-text);
+      font-family: inherit;
+      font-size: clamp(10px, 2vw, 11.5px);
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn:hover {
+      background: var(--btn-bg-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .cmd-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--hud-line);
+      padding: 6px 2px 2px;
+      font-size: clamp(10.5px, 2.2vw, 12.5px);
+    }
+
+    .code-panel {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 10px;
+      padding: 6px 0;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      overflow: hidden;
+      pointer-events: auto;
+      transition: opacity 0.2s ease;
+    }
+
+    .code-panel.hidden {
+      display: none;
+    }
+
+    .code-line {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 8px;
+      padding: 1.5px 10px 1.5px 6px;
+      font-size: clamp(9.5px, 1.9vw, 11.5px);
+      line-height: 1.38;
+      white-space: pre;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-left: 2px solid transparent;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .code-line.active {
+      background: var(--code-active-bg);
+      border-left-color: var(--code-active-bar);
+    }
+
+    .ln {
+      text-align: right;
+      color: var(--code-ln);
+      font-size: 0.92em;
+    }
+
+    .src {
+      color: var(--code-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kw { color: var(--code-kw); font-weight: 700; }
+    .fn { color: var(--code-fn); font-weight: 700; }
+    .num { color: var(--code-num); font-weight: 700; }
+    .cm { color: var(--code-cm); font-style: italic; }
+
+    @media (max-width: 560px) {
+      .hud-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .hud-controls {
+        justify-content: flex-start;
+      }
+      .code-line {
+        grid-template-columns: 28px 1fr;
+        gap: 6px;
+        padding: 1px 8px 1px 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Animación ASCII de un corazón rojo con borde rojo y un símbolo de infinito blanco sobre fondo rosa"></canvas>
+
+  <div class="top-badge">
+    <span class="top-dot"></span>
+    <span id="time-top">t 0.00s</span>
+  </div>
+
+  <footer class="bottom-dock" id="hud">
+    <div class="dock-inner">
+      <div class="hud-top">
+        <div class="hud-meta">
+          <div class="hud-strong">@corazon_infinito · 2026</div>
+          <div class="hud-muted" id="stats-line">bpm 72 &nbsp; laps 0 &nbsp; sparks 60</div>
+          <div class="hud-strong" id="scene-line">glyphs 0 &nbsp; scene infinity</div>
+        </div>
+        <div class="hud-controls">
+          <button type="button" class="btn" id="btn-theme" title="Atajo: T">Tema: rosa</button>
+          <button type="button" class="btn" id="btn-code" title="Atajo: C">Código: ON</button>
+          <button type="button" class="btn" id="btn-reset" title="Atajo: R">Reiniciar</button>
+          <button type="button" class="btn" id="btn-pause" title="Atajo: Espacio">Pausa</button>
+        </div>
+      </div>
+
+      <div class="cmd-bar">
+        <span class="hud-strong">$ py corazon_infinito.py</span>
+        <span class="hud-strong" id="fps-line">running · 60 fps</span>
+      </div>
+
+      <section class="code-panel" id="code-panel" aria-label="Código Python integrado de la animación">
+        <div class="code-line" data-line="132"><span class="ln">132</span><span class="src"><span class="kw">def</span> <span class="fn">heart_point</span>(t):  <span class="cm"># corazón rojo + borde rojo</span></span></div>
+        <div class="code-line" data-line="133"><span class="ln">133</span><span class="src">    x = HEART_SX * (math.sin(t) ** <span class="num">3</span>)</span></div>
+        <div class="code-line" data-line="134"><span class="ln">134</span><span class="src">    y = HEART_SY * ((<span class="num">13</span>*cos(t)-<span class="num">5</span>*cos(<span class="num">2</span>*t)-<span class="num">2</span>*cos(<span class="num">3</span>*t)-cos(<span class="num">4</span>*t))/<span class="num">16</span>)</span></div>
+        <div class="code-line" data-line="135"><span class="ln">135</span><span class="src"><span class="kw">def</span> <span class="fn">inf_point</span>(t):    <span class="cm"># infinito blanco luminoso</span></span></div>
+        <div class="code-line" data-line="136"><span class="ln">136</span><span class="src">    denom = <span class="num">1.0</span> + math.sin(t) ** <span class="num">2</span></span></div>
+        <div class="code-line" data-line="137"><span class="ln">137</span><span class="src">    <span class="kw">return</span> INF_A * cos(t) / denom, INF_Y_OFF + INF_A * sin(t)*cos(t) / denom</span></div>
+        <div class="code-line" data-line="138"><span class="ln">138</span><span class="src"><span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(<span class="num">4</span>):  <span class="cm"># destellos + latido 72 bpm</span></span></div>
+        <div class="code-line" data-line="139"><span class="ln">139</span><span class="src">    pulse = <span class="fn">heartbeat</span>(t, bpm=<span class="num">72</span>); <span class="fn">render_ascii</span>(heart_sdf, inf_dist, sparks)</span></div>
+      </section>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ============================================================
+      // CONFIGURACIÓN PRINCIPAL (Python + Web integrados en 1 archivo)
+      // ============================================================
+      const TEMA_INICIAL = "rosa"; // "rosa" | "rosa_pastel" | "rosa_neon"
+      const BPM = 72.0;            // Ritmo del latido
+      const NUM_SPARKS = 60;       // Cantidad de chispas ASCII flotantes
+      const INF_SPEED = 0.35;      // Velocidad de giro de los destellos del infinito
+
+      // Rejilla ASCII lógica
+      const COLS = 98;
+      const ROWS = 38;
+      const CELL_W = 8;
+      const CELL_H = 14;
+      const ASCII_W = COLS * CELL_W; // 784
+      const ASCII_H = ROWS * CELL_H; // 532
+      const CENTER_X = ASCII_W / 2;
+      const CENTER_Y = ASCII_H / 2;
+      const SCALE = 160.0;
+
+      // Geometría del corazón y del infinito
+      const HEART_SX = 1.66;
+      const HEART_SY = 1.48;
+      const HEART_Y_SHIFT = 0.166;
+      const INF_A = 1.92;
+      const INF_Y_OFF = 0.16;
+      const INF_Y_STRETCH = 1.06;
+
+      // Rampas de caracteres ASCII
+      const RAMP_HEART = " .:-=+*/x?o#%H&";
+      const RAMP_BORDER = "#&H@%&";
+      const RAMP_INF = " .:=+*xo?8%HM#W";
+      const SPARK_CHARS = [".", ":", "*", "+", "x", "o", "&"];
+      const FONT_STACK = 'bold 13.5px "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace';
+
+      // Paletas: fondo rosa, corazón ROJO intenso con borde ROJO marcado, infinito BLANCO puro
+      const TEMAS = {
+        rosa: {
+          bgCenter: [255, 202, 224],
+          bgEdge: [242, 146, 186],
+          heartHalo: [230, 0, 28],
+          heartAura: [222, 18, 44],
+          heartBorderOutline: "rgb(140,0,18)",
+          heartBorderOuter: [176, 0, 20],
+          heartBorderCore: [238, 0, 26],
+          heartBorderBright: [255, 28, 46],
+          heartLow: [198, 6, 26],
+          heartMid: [228, 10, 30],
+          heartHigh: [248, 22, 42],
+          heartPeak: [255, 62, 74],
+          infHalo: [148, 6, 42],
+          infShadow: "rgba(138,4,36,0.78)",
+          infEdge: [255, 250, 252],
+          infMid: [255, 255, 255],
+          infHigh: [255, 255, 255],
+          sparkHeart: [214, 0, 28],
+          sparkInf: [255, 255, 255],
+          useHeartBorderShadow: true,
+          useInfOutline: true,
+          css: {
+            bgFallback: "#f294bb",
+            hudText: "#7a0019",
+            hudMuted: "#9e1131",
+            hudLine: "rgba(180,0,34,0.36)",
+            btnBg: "rgba(255,255,255,0.42)",
+            btnBgHover: "rgba(255,255,255,0.68)",
+            btnBorder: "rgba(180,0,34,0.38)",
+            dotColor: "#e60023",
+            codeBg: "rgba(112,8,42,0.16)",
+            codeBorder: "rgba(180,0,34,0.28)",
+            codeLn: "rgba(122,0,25,0.58)",
+            codeText: "#590418",
+            codeKw: "#b80022",
+            codeFn: "#8c0020",
+            codeNum: "#d40026",
+            codeCm: "rgba(122,0,25,0.60)",
+            codeActiveBg: "rgba(230,0,32,0.18)",
+            codeActiveBar: "#e60023",
+          },
+        },
+        rosa_pastel: {
+          bgCenter: [255, 224, 237],
+          bgEdge: [248, 182, 210],
+          heartHalo: [236, 8, 36],
+          heartAura: [226, 26, 56],
+          heartBorderOutline: "rgb(148,0,20)",
+          heartBorderOuter: [184, 0, 24],
+          heartBorderCore: [242, 6, 32],
+          heartBorderBright: [255, 36, 54],
+          heartLow: [204, 10, 30],
+          heartMid: [232, 16, 36],
+          heartHigh: [250, 30, 48],
+          heartPeak: [255, 72, 84],
+          infHalo: [162, 10, 48],
+          infShadow: "rgba(150,8,42,0.82)",
+          infEdge: [255, 252, 254],
+          infMid: [255, 255, 255],
+          infHigh: [255, 255, 255],
+          sparkHeart: [222, 0, 32],
+          sparkInf: [255, 255, 255],
+          useHeartBorderShadow: true,
+          useInfOutline: true,
+          css: {
+            bgFallback: "#f8b6d2",
+            hudText: "#7d001b",
+            hudMuted: "#a41838",
+            hudLine: "rgba(186,10,44,0.34)",
+            btnBg: "rgba(255,255,255,0.52)",
+            btnBgHover: "rgba(255,255,255,0.78)",
+            btnBorder: "rgba(186,10,44,0.35)",
+            dotColor: "#ec082c",
+            codeBg: "rgba(128,12,48,0.13)",
+            codeBorder: "rgba(186,10,44,0.26)",
+            codeLn: "rgba(125,0,27,0.55)",
+            codeText: "#61041a",
+            codeKw: "#c40024",
+            codeFn: "#960022",
+            codeNum: "#db0028",
+            codeCm: "rgba(125,0,27,0.58)",
+            codeActiveBg: "rgba(236,8,36,0.16)",
+            codeActiveBar: "#ec082c",
+          },
+        },
+        rosa_neon: {
+          bgCenter: [94, 12, 48],
+          bgEdge: [28, 3, 16],
+          heartHalo: [255, 16, 40],
+          heartAura: [215, 20, 48],
+          heartBorderOutline: "rgb(130,0,16)",
+          heartBorderOuter: [220, 0, 26],
+          heartBorderCore: [255, 24, 42],
+          heartBorderBright: [255, 76, 84],
+          heartLow: [186, 8, 28],
+          heartMid: [232, 18, 36],
+          heartHigh: [255, 42, 56],
+          heartPeak: [255, 118, 112],
+          infHalo: [255, 255, 255],
+          infShadow: "rgba(255,220,235,0.45)",
+          infEdge: [248, 248, 255],
+          infMid: [255, 255, 255],
+          infHigh: [255, 255, 255],
+          sparkHeart: [255, 58, 68],
+          sparkInf: [255, 255, 255],
+          useHeartBorderShadow: false,
+          useInfOutline: false,
+          css: {
+            bgFallback: "#2e0518",
+            hudText: "#ffe0ec",
+            hudMuted: "#e29cb8",
+            hudLine: "rgba(255,95,135,0.38)",
+            btnBg: "rgba(255,190,215,0.12)",
+            btnBgHover: "rgba(255,190,215,0.24)",
+            btnBorder: "rgba(255,190,215,0.34)",
+            dotColor: "#ff243c",
+            codeBg: "rgba(18,2,10,0.52)",
+            codeBorder: "rgba(255,95,135,0.28)",
+            codeLn: "rgba(255,190,215,0.48)",
+            codeText: "#ffe4ef",
+            codeKw: "#ff6b86",
+            codeFn: "#ffb4c8",
+            codeNum: "#ff8c9e",
+            codeCm: "rgba(255,190,215,0.52)",
+            codeActiveBg: "rgba(255,24,48,0.25)",
+            codeActiveBar: "#ff243c",
+          },
+        },
+      };
+      const ORDEN_TEMAS = Object.keys(TEMAS);
+
+      // ============================================================
+      // REFERENCIAS DOM
+      // ============================================================
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const hudEl = document.getElementById("hud");
+      const codePanelEl = document.getElementById("code-panel");
+      const codeLineEls = Array.from(document.querySelectorAll(".code-line"));
+      const timeTopEl = document.getElementById("time-top");
+      const statsLineEl = document.getElementById("stats-line");
+      const sceneLineEl = document.getElementById("scene-line");
+      const fpsLineEl = document.getElementById("fps-line");
+      const btnTheme = document.getElementById("btn-theme");
+      const btnCode = document.getElementById("btn-code");
+      const btnReset = document.getElementById("btn-reset");
+      const btnPause = document.getElementById("btn-pause");
+
+      // ============================================================
+      // FUNCIONES MATEMÁTICAS Y DE COLOR
+      // ============================================================
+      const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);
+      const easeOutCubic = (u) => {
+        const c = clamp(u);
+        return 1 - (1 - c) ** 3;
+      };
+
+      function lerpRgbCss(c1, c2, u) {
+        const t = clamp(u);
+        const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+        const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+        const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+        return `rgb(${r},${g},${b})`;
+      }
+
+      function angDiff(a, b) {
+        let d = Math.abs(a - b) % (2 * Math.PI);
+        if (d < 0) d += 2 * Math.PI;
+        return d <= Math.PI ? d : 2 * Math.PI - d;
+      }
+
+      function heartbeat(t) {
+        const period = 60 / BPM;
+        const phase = (t % period) / period;
+        const p1 = Math.exp(-(((phase - 0.14) / 0.065) ** 2));
+        const p2 = 0.55 * Math.exp(-(((phase - 0.30) / 0.080) ** 2));
+        return 1 + 0.055 * p1 + 0.025 * p2;
+      }
+
+      function heartPoint(t) {
+        const s = Math.sin(t);
+        const x = HEART_SX * (s * s * s);
+        const yRaw =
+          (13 * Math.cos(t) -
+            5 * Math.cos(2 * t) -
+            2 * Math.cos(3 * t) -
+            Math.cos(4 * t)) /
+          16;
+        const y = HEART_SY * (yRaw + HEART_Y_SHIFT);
+        return { x, y, t };
+      }
+
+      function infPoint(t) {
+        const s = Math.sin(t);
+        const c = Math.cos(t);
+        const denom = 1 + s * s;
+        return {
+          x: (INF_A * c) / denom,
+          y: INF_Y_OFF + (INF_Y_STRETCH * INF_A * s * c) / denom,
+          t,
+        };
+      }
+
+      function pointInPoly(px, py, pts) {
+        let inside = false;
+        let j = pts.length - 1;
+        for (let i = 0; i < pts.length; i++) {
+          const x1 = pts[j].x;
+          const y1 = pts[j].y;
+          const x2 = pts[i].x;
+          const y2 = pts[i].y;
+          if ((y1 > py) !== (y2 > py)) {
+            const xInt = x1 + ((py - y1) * (x2 - x1)) / (y2 - y1);
+            if (px < xInt) inside = !inside;
+          }
+          j = i;
+        }
+        return inside;
+      }
+
+      function nearestDistAndT(px, py, pts) {
+        let bestD2 = 1e9;
+        let bestT = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const dx = px - pts[i].x;
+          const dy = py - pts[i].y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestD2) {
+            bestD2 = d2;
+            bestT = pts[i].t;
+          }
+        }
+        return { d: Math.sqrt(bestD2), t: bestT };
+      }
+
+      function precomputeFields() {
+        const heartPts = [];
+        for (let i = 0; i < 180; i++) {
+          heartPts.push(heartPoint((2 * Math.PI * i) / 180));
+        }
+        const infPts = [];
+        for (let i = 0; i < 200; i++) {
+          infPts.push(infPoint((2 * Math.PI * i) / 200));
+        }
+
+        const total = ROWS * COLS;
+        const heartSdf = new Float32Array(total);
+        const infDist = new Float32Array(total);
+        const infT = new Float32Array(total);
+        const cellX = new Float32Array(total);
+        const cellY = new Float32Array(total);
+
+        for (let r = 0; r < ROWS; r++) {
+          const py = r * CELL_H + CELL_H / 2;
+          const y = -(py - CENTER_Y) / SCALE;
+          for (let c = 0; c < COLS; c++) {
+            const px = c * CELL_W + CELL_W / 2;
+            const x = (px - CENTER_X) / SCALE;
+            const idx = r * COLS + c;
+            cellX[idx] = x;
+            cellY[idx] = y;
+
+            const hNear = nearestDistAndT(x, y, heartPts);
+            const inside = pointInPoly(x, y, heartPts);
+            heartSdf[idx] = inside ? -hNear.d : hNear.d;
+
+            const iNear = nearestDistAndT(x, y, infPts);
+            infDist[idx] = iNear.d;
+            infT[idx] = iNear.t;
+          }
+        }
+
+        return { heartPts, infPts, heartSdf, infDist, infT, cellX, cellY };
+      }
+
+      function sampleBilinear(grid, fc, fr) {
+        const c0 = Math.floor(fc);
+        const r0 = Math.floor(fr);
+        if (c0 < 0 || r0 < 0 || c0 >= COLS - 1 || r0 >= ROWS - 1) return 2.0;
+        const tx = fc - c0;
+        const ty = fr - r0;
+        const row0 = r0 * COLS;
+        const row1 = row0 + COLS;
+        const top = grid[row0 + c0] + (grid[row0 + c0 + 1] - grid[row0 + c0]) * tx;
+        const bot = grid[row1 + c0] + (grid[row1 + c0 + 1] - grid[row1 + c0]) * tx;
+        return top + (bot - top) * ty;
+      }
+
+      // ============================================================
+      // HALOS Y BORDE ROJO PRE-RENDERIZADOS (60 FPS fluidos en móvil)
+      // ============================================================
+      function makeSoftBrush(color, radius, peakAlpha) {
+        const size = radius * 2;
+        const c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        const gctx = c.getContext("2d");
+        const grad = gctx.createRadialGradient(radius, radius, 0, radius, radius, radius);
+        const a0 = peakAlpha / 255;
+        const [r, g, b] = color;
+        grad.addColorStop(0, `rgba(${r},${g},${b},${a0.toFixed(4)})`);
+        grad.addColorStop(0.36, `rgba(${r},${g},${b},${(a0 * 0.45).toFixed(4)})`);
+        grad.addColorStop(0.72, `rgba(${r},${g},${b},${(a0 * 0.12).toFixed(4)})`);
+        grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        gctx.fillStyle = grad;
+        gctx.fillRect(0, 0, size, size);
+        return c;
+      }
+
+      function makeCurveGlow(pts, color, radius, peakAlpha, step = 3, extraCenter = false) {
+        const c = document.createElement("canvas");
+        c.width = ASCII_W;
+        c.height = ASCII_H;
+        const gctx = c.getContext("2d");
+        const brush = makeSoftBrush(color, radius, peakAlpha);
+        for (let i = 0; i < pts.length; i += step) {
+          const sx = CENTER_X + pts[i].x * SCALE - radius;
+          const sy = CENTER_Y - pts[i].y * SCALE - radius;
+          gctx.drawImage(brush, sx, sy);
+        }
+        if (extraCenter) {
+          const bigR = Math.round(radius * 1.5);
+          const centerBrush = makeSoftBrush(color, bigR, Math.min(115, peakAlpha * 1.75));
+          const cx = CENTER_X - bigR;
+          const cy = CENTER_Y - INF_Y_OFF * SCALE - bigR;
+          gctx.drawImage(centerBrush, cx, cy);
+        }
+        return c;
+      }
+
+      function makeHeartBorderLayer(pts, themeObj) {
+        const c = document.createElement("canvas");
+        c.width = ASCII_W;
+        c.height = ASCII_H;
+        const gctx = c.getContext("2d");
+        const drawPath = () => {
+          gctx.beginPath();
+          for (let i = 0; i < pts.length; i++) {
+            const sx = CENTER_X + pts[i].x * SCALE;
+            const sy = CENTER_Y - pts[i].y * SCALE;
+            if (i === 0) gctx.moveTo(sx, sy);
+            else gctx.lineTo(sx, sy);
+          }
+          gctx.closePath();
+        };
+
+        // Relleno rojo translúcido suave para que todo el corazón se distinga claramente del fondo rosa
+        drawPath();
+        const [rF, gF, bF] = themeObj.heartMid;
+        gctx.fillStyle = `rgba(${rF},${gF},${bF},0.22)`;
+        gctx.fill();
+
+        // Borde rojo luminoso + línea exterior nítida en rojo intenso
+        gctx.lineJoin = "round";
+        gctx.lineCap = "round";
+
+        drawPath();
+        const [rH, gH, bH] = themeObj.heartHalo;
+        gctx.strokeStyle = `rgba(${rH},${gH},${bH},0.34)`;
+        gctx.lineWidth = 14;
+        gctx.stroke();
+
+        drawPath();
+        const [rO, gO, bO] = themeObj.heartBorderOuter;
+        gctx.strokeStyle = `rgba(${rO},${gO},${bO},0.92)`;
+        gctx.lineWidth = 5.5;
+        gctx.stroke();
+
+        drawPath();
+        const [rC, gC, bC] = themeObj.heartBorderCore;
+        gctx.strokeStyle = `rgba(${rC},${gC},${bC},0.96)`;
+        gctx.lineWidth = 2.6;
+        gctx.stroke();
+
+        return c;
+      }
+
+      // ============================================================
+      // PARTÍCULAS / CHISPAS FLOTANTES
+      // ============================================================
+      const fields = precomputeFields();
+      const { heartPts, infPts, heartSdf, infDist, infT, cellX, cellY } = fields;
+
+      function spawnSpark(pulse = 1, infPulse = 1) {
+        const kind = Math.random() < 0.42 ? "inf" : "heart";
+        let x, y, vx, vy;
+        if (kind === "heart") {
+          const p = heartPts[Math.floor(Math.random() * heartPts.length)];
+          x = p.x * pulse;
+          y = p.y * pulse;
+          const speed = 0.08 + Math.random() * 0.2;
+          const angle = Math.atan2(y, x) + (Math.random() - 0.5) * 0.9;
+          vx = Math.cos(angle) * speed * 0.65;
+          vy = Math.sin(angle) * speed * 0.45 + 0.18 + Math.random() * 0.3;
+        } else {
+          const p = infPts[Math.floor(Math.random() * infPts.length)];
+          x = p.x * infPulse;
+          y = INF_Y_OFF + (p.y - INF_Y_OFF) * infPulse;
+          vx = (Math.random() - 0.5) * 0.36;
+          vy = 0.12 + Math.random() * 0.3;
+        }
+        return {
+          x,
+          y,
+          vx,
+          vy,
+          age: 0,
+          life: 0.8 + Math.random() * 1.2,
+          kind,
+          ch: SPARK_CHARS[Math.floor(Math.random() * SPARK_CHARS.length)],
+        };
+      }
+
+      let sparks = Array.from({ length: NUM_SPARKS }, () => {
+        const s = spawnSpark();
+        s.age = Math.random() * s.life;
+        return s;
+      });
+
+      // ============================================================
+      // ESTADO DE TEMA Y RENDER
+      // ============================================================
+      let themeIdx = Math.max(0, ORDEN_TEMAS.indexOf(TEMA_INICIAL));
+      let themeName = ORDEN_TEMAS[themeIdx];
+      let theme = TEMAS[themeName];
+      let heartGlow = null;
+      let heartBorderLayer = null;
+      let infGlow = null;
+
+      function applyTheme(name) {
+        themeName = name;
+        theme = TEMAS[name];
+        const root = document.documentElement.style;
+        root.setProperty("--bg-fallback", theme.css.bgFallback);
+        root.setProperty("--hud-text", theme.css.hudText);
+        root.setProperty("--hud-muted", theme.css.hudMuted);
+        root.setProperty("--hud-line", theme.css.hudLine);
+        root.setProperty("--btn-bg", theme.css.btnBg);
+        root.setProperty("--btn-bg-hover", theme.css.btnBgHover);
+        root.setProperty("--btn-border", theme.css.btnBorder);
+        root.setProperty("--dot-color", theme.css.dotColor);
+        root.setProperty("--code-bg", theme.css.codeBg);
+        root.setProperty("--code-border", theme.css.codeBorder);
+        root.setProperty("--code-ln", theme.css.codeLn);
+        root.setProperty("--code-text", theme.css.codeText);
+        root.setProperty("--code-kw", theme.css.codeKw);
+        root.setProperty("--code-fn", theme.css.codeFn);
+        root.setProperty("--code-num", theme.css.codeNum);
+        root.setProperty("--code-cm", theme.css.codeCm);
+        root.setProperty("--code-active-bg", theme.css.codeActiveBg);
+        root.setProperty("--code-active-bar", theme.css.codeActiveBar);
+
+        btnTheme.textContent = `Tema: ${name}`;
+        heartGlow = makeCurveGlow(heartPts, theme.heartHalo, 32, 24, 3, false);
+        heartBorderLayer = makeHeartBorderLayer(heartPts, theme);
+        infGlow = makeCurveGlow(infPts, theme.infHalo, 24, 28, 3, true);
+      }
+
+      let viewW = 840;
+      let viewH = 648;
+      let dpr = 1;
+      let bgGrad = null;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 840);
+        viewH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 648);
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        canvas.style.width = `${viewW}px`;
+        canvas.style.height = `${viewH}px`;
+        bgGrad = null;
+      }
+
+      function ensureBgGrad() {
+        if (bgGrad && bgGrad.theme === themeName) return bgGrad.g;
+        const g = ctx.createRadialGradient(
+          viewW * 0.5,
+          viewH * 0.38,
+          0,
+          viewW * 0.5,
+          viewH * 0.38,
+          Math.hypot(viewW * 0.54, viewH * 0.65)
+        );
+        const [c1r, c1g, c1b] = theme.bgCenter;
+        const [c2r, c2g, c2b] = theme.bgEdge;
+        g.addColorStop(0, `rgb(${c1r},${c1g},${c1b})`);
+        g.addColorStop(1, `rgb(${c2r},${c2g},${c2b})`);
+        bgGrad = { theme: themeName, g };
+        return g;
+      }
+
+      // Controles
+      let t = 0;
+      let paused = false;
+      let showCode = true;
+      let lastTime = null;
+      let fpsSmooth = 60;
+      let hudAccum = 1;
+      let lastActiveLine = -1;
+
+      function cycleTheme() {
+        themeIdx = (themeIdx + 1) % ORDEN_TEMAS.length;
+        applyTheme(ORDEN_TEMAS[themeIdx]);
+      }
+
+      function toggleCodePanel() {
+        showCode = !showCode;
+        codePanelEl.classList.toggle("hidden", !showCode);
+        btnCode.textContent = showCode ? "Código: ON" : "Código: OFF";
+      }
+
+      function resetAnim() {
+        t = 0;
+        sparks = Array.from({ length: NUM_SPARKS }, () => spawnSpark());
+        hudAccum = 1;
+      }
+
+      function togglePause() {
+        paused = !paused;
+        btnPause.textContent = paused ? "Reanudar" : "Pausa";
+        hudAccum = 1;
+      }
+
+      function updateActiveCodeLine(scene, timeSec) {
+        let targetIdx;
+        if (scene === "infinity") {
+          targetIdx = 3 + (Math.floor(timeSec * 3) % 3); // líneas 135-137
+        } else if (scene === "heart") {
+          targetIdx = Math.floor(timeSec * 3) % 3;       // líneas 132-134
+        } else {
+          targetIdx = 6 + (Math.floor(timeSec * 1.4) % 2); // líneas 138-139
+        }
+        if (targetIdx !== lastActiveLine) {
+          for (let i = 0; i < codeLineEls.length; i++) {
+            codeLineEls[i].classList.toggle("active", i === targetIdx);
+          }
+          lastActiveLine = targetIdx;
+        }
+      }
+
+      btnTheme.addEventListener("click", cycleTheme);
+      btnCode.addEventListener("click", toggleCodePanel);
+      btnReset.addEventListener("click", resetAnim);
+      btnPause.addEventListener("click", togglePause);
+
+      window.addEventListener("keydown", (e) => {
+        const key = e.key.toLowerCase();
+        if (key === "t") cycleTheme();
+        else if (key === "c") toggleCodePanel();
+        else if (key === "r") resetAnim();
+        else if (e.code === "Space") {
+          e.preventDefault();
+          togglePause();
+        }
+      });
+
+      window.addEventListener("resize", resize);
+
+      // ============================================================
+      // BUCLE PRINCIPAL DE ANIMACIÓN
+      // ============================================================
+      const midC = (COLS - 1) / 2;
+      const midR = (ROWS - 1) / 2;
+      const infMidR = midR - (INF_Y_OFF * SCALE) / CELL_H;
+      const maxHRamp = RAMP_HEART.length - 1;
+      const maxIRamp = RAMP_INF.length - 1;
+
+      function frame(now) {
+        if (lastTime === null) lastTime = now;
+        const rawDt = Math.max(0, (now - lastTime) / 1000);
+        lastTime = now;
+        const dt = Math.min(rawDt, 0.05);
+
+        if (rawDt > 0.001) {
+          const instFps = clamp(1 / rawDt, 1, 144);
+          fpsSmooth = fpsSmooth * 0.9 + instFps * 0.1;
+        }
+
+        if (!paused) {
+          t += dt;
+        }
+
+        // Fases de entrada: infinito blanco -> corazón rojo -> latido final
+        const infProg = clamp(0.18 + t / 2.2);
+        const heartProg = clamp((t - 0.9) / 2.4);
+        const scene = t < 1.2 ? "infinity" : t < 3.4 ? "heart" : "finale";
+
+        const pulse = heartbeat(t);
+        const hScale = 0.34 + 0.66 * easeOutCubic(heartProg);
+        const effHeartPulse = pulse * hScale;
+        const effInfPulse = 1 + 0.38 * (pulse - 1);
+        const heartAlpha = clamp(heartProg * 1.5);
+        const laps = Math.floor(t * INF_SPEED);
+        const revealAngle = infProg * 2 * Math.PI;
+
+        const headAngles = [
+          ((t * INF_SPEED * 2 * Math.PI) + 0) % (2 * Math.PI),
+          ((t * INF_SPEED * 2 * Math.PI) + Math.PI * 0.5) % (2 * Math.PI),
+          ((t * INF_SPEED * 2 * Math.PI) + Math.PI) % (2 * Math.PI),
+          ((t * INF_SPEED * 2 * Math.PI) + Math.PI * 1.5) % (2 * Math.PI),
+        ];
+
+        // Fondo radial rosa a pantalla completa
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = ensureBgGrad();
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Ajuste responsivo dinámico según altura real del dock + código integrado
+        const hudH = hudEl ? hudEl.getBoundingClientRect().height || 180 : 180;
+        const topPad = viewW < 560 ? 28 : 20;
+        const availW = Math.max(120, viewW - 14);
+        const availH = Math.max(120, viewH - hudH - topPad - 6);
+        const fitScale = Math.min(availW / ASCII_W, availH / ASCII_H, 1.38);
+        const originX = (viewW - ASCII_W * fitScale) / 2;
+        const originY = topPad + (availH - ASCII_H * fitScale) / 2;
+
+        ctx.setTransform(dpr * fitScale, 0, 0, dpr * fitScale, dpr * originX, dpr * originY);
+
+        // Capa del borde rojo + relleno rojo translúcido + halo rojo detrás del corazón ASCII
+        if (heartAlpha > 0.03) {
+          const gw = ASCII_W * effHeartPulse;
+          const gh = ASCII_H * effHeartPulse;
+          const gx = (ASCII_W - gw) / 2;
+          const gy = (ASCII_H - gh) / 2;
+
+          ctx.save();
+          if (heartGlow) {
+            ctx.globalAlpha = clamp(heartAlpha * 0.96);
+            ctx.drawImage(heartGlow, gx, gy, gw, gh);
+          }
+          if (heartBorderLayer) {
+            ctx.globalAlpha = clamp(heartAlpha);
+            ctx.drawImage(heartBorderLayer, gx, gy, gw, gh);
+          }
+          ctx.restore();
+        }
+
+        // Halo de contraste suave detrás del símbolo de infinito blanco
+        if (infGlow) {
+          const iw = ASCII_W * effInfPulse;
+          const ih = ASCII_H * effInfPulse;
+          const offsetY = INF_Y_OFF * SCALE * (effInfPulse - 1);
+          ctx.drawImage(infGlow, (ASCII_W - iw) / 2, (ASCII_H - ih) / 2 - offsetY, iw, ih);
+        }
+
+        // Renderizado de la rejilla ASCII
+        ctx.font = FONT_STACK;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        let glyphCount = 0;
+
+        for (let r = 0; r < ROWS; r++) {
+          const py = r * CELL_H + CELL_H / 2;
+          const frH = (r - midR) / effHeartPulse + midR;
+          const frI = (r - infMidR) / effInfPulse + infMidR;
+          const srI = Math.round(frI);
+
+          for (let c = 0; c < COLS; c++) {
+            const px = c * CELL_W + CELL_W / 2;
+            const idxCell = r * COLS + c;
+            const fcH = (c - midC) / effHeartPulse + midC;
+            const fcI = (c - midC) / effInfPulse + midC;
+            const scI = Math.round(fcI);
+
+            // --- Campo del infinito (BLANCO PURO) ---
+            const idist = sampleBilinear(infDist, fcI, frI);
+            const it = scI >= 0 && scI < COLS && srI >= 0 && srI < ROWS ? infT[srI * COLS + scI] : 0;
+            let infStrength = 0;
+
+            if (idist < 0.24 && (infProg >= 0.999 || it <= revealAngle)) {
+              const ribbonW = 0.13 + 0.025 * Math.abs(Math.cos(it));
+              const rawI = clamp(1 - idist / ribbonW);
+              const centerD = Math.hypot(cellX[idxCell], cellY[idxCell] - INF_Y_OFF);
+              const centerBoost = 0.48 * clamp(1 - centerD / 0.30);
+
+              let cometBoost = 0;
+              for (let h = 0; h < 4; h++) {
+                const ad = angDiff(it, headAngles[h]);
+                if (ad < 0.44) {
+                  const boost = 0.50 * (1 - ad / 0.44);
+                  if (boost > cometBoost) cometBoost = boost;
+                }
+              }
+
+              let drawBoost = 0;
+              if (infProg < 0.999) {
+                const tipD = angDiff(it, revealAngle);
+                if (tipD < 0.36) drawBoost = 0.58 * (1 - tipD / 0.36);
+              }
+
+              infStrength = clamp(rawI * 0.96 + centerBoost + cometBoost + drawBoost);
+            }
+
+            // Dibujar infinito blanco con máxima prioridad y contorno de contraste nítido
+            if (infStrength > 0.20) {
+              const rIdx = Math.max(2, Math.min(maxIRamp, Math.floor(infStrength * maxIRamp)));
+              const ch = RAMP_INF[rIdx];
+              const col =
+                infStrength < 0.42
+                  ? lerpRgbCss(theme.infEdge, theme.infMid, (infStrength - 0.20) / 0.22)
+                  : "#ffffff";
+
+              if (theme.useInfOutline) {
+                ctx.fillStyle = theme.infShadow;
+                ctx.fillText(ch, px + 1.0, py + 1.0);
+                ctx.fillText(ch, px - 0.7, py - 0.7);
+              }
+              ctx.fillStyle = col;
+              ctx.fillText(ch, px, py);
+              glyphCount++;
+              continue;
+            }
+
+            // --- Campo del corazón (ROJO INTENSO + BORDE ROJO MARCADO) ---
+            if (heartAlpha <= 0.01) continue;
+            const hs = sampleBilinear(heartSdf, fcH, frH);
+            if (hs > 0.48) continue;
+
+            const isBorder = hs >= -0.17 && hs <= 0.08;
+            let isAura = false;
+            let heartVal = 0;
+
+            if (isBorder) {
+              const rimD = Math.abs(hs + 0.04) / 0.13;
+              heartVal = clamp(1.0 - 0.25 * rimD + 0.14 * (pulse - 1) * 16);
+            } else if (hs < -0.17) {
+              const depth = -hs - 0.17;
+              const wave = 0.5 + 0.5 * Math.sin(depth * 18 - t * 3.1);
+              const shimmer = 0.5 + 0.5 * Math.sin(c * 0.55 + r * 0.35 + t * 2.3);
+              const fadeCenter = clamp(1 - depth / 1.45);
+              heartVal = (0.44 + 0.42 * wave + 0.14 * shimmer) * (0.58 + 0.42 * fadeCenter);
+            } else {
+              isAura = true;
+              const auraU = clamp(1 - (hs - 0.08) / 0.40);
+              const ripple = 0.5 + 0.5 * Math.sin(hs * 22 - t * 2.4);
+              heartVal = auraU * auraU * (0.24 + 0.30 * ripple);
+            }
+
+            // Leve separación pegada al borde del infinito para resaltar aún más el blanco
+            if (idist > 0.10 && idist < 0.24 && (infProg >= 0.999 || it <= revealAngle)) {
+              heartVal *= 0.62;
+            }
+
+            heartVal = clamp(heartVal * heartAlpha);
+            if (heartVal < 0.08) continue;
+
+            if (isBorder) {
+              const bIdx = Math.min(RAMP_BORDER.length - 1, Math.floor(heartVal * RAMP_BORDER.length));
+              const ch = RAMP_BORDER[bIdx];
+              const col =
+                heartVal < 0.72
+                  ? lerpRgbCss(theme.heartBorderOuter, theme.heartBorderCore, heartVal / 0.72)
+                  : lerpRgbCss(theme.heartBorderCore, theme.heartBorderBright, (heartVal - 0.72) / 0.28);
+              if (theme.useHeartBorderShadow) {
+                ctx.fillStyle = theme.heartBorderOutline;
+                ctx.fillText(ch, px + 0.7, py + 0.7);
+              }
+              ctx.fillStyle = col;
+              ctx.fillText(ch, px, py);
+            } else if (isAura) {
+              const rIdx = Math.max(1, Math.min(5, Math.floor(heartVal * 10)));
+              ctx.fillStyle = lerpRgbCss(theme.bgCenter, theme.heartAura, clamp(heartVal * 2.0));
+              ctx.fillText(RAMP_HEART[rIdx], px, py);
+            } else {
+              const rIdx = Math.max(2, Math.min(maxHRamp, Math.floor(heartVal * maxHRamp)));
+              let col;
+              if (heartVal < 0.45) {
+                col = lerpRgbCss(theme.heartLow, theme.heartMid, heartVal / 0.45);
+              } else if (heartVal < 0.82) {
+                col = lerpRgbCss(theme.heartMid, theme.heartHigh, (heartVal - 0.45) / 0.37);
+              } else {
+                col = lerpRgbCss(theme.heartHigh, theme.heartPeak, (heartVal - 0.82) / 0.18);
+              }
+              ctx.fillStyle = col;
+              ctx.fillText(RAMP_HEART[rIdx], px, py);
+            }
+            glyphCount++;
+          }
+        }
+
+        // Chispas flotantes (rojas del corazón y blancas del infinito)
+        for (let i = 0; i < sparks.length; i++) {
+          let s = sparks[i];
+          if (!paused) {
+            s.age += dt;
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.vy += 0.08 * dt;
+            if (s.age >= s.life) {
+              s = spawnSpark(effHeartPulse, effInfPulse);
+              sparks[i] = s;
+            }
+          }
+          const fade = Math.sin(clamp(s.age / s.life) * Math.PI);
+          if (fade < 0.12) continue;
+
+          const sx = CENTER_X + s.x * SCALE;
+          const sy = CENTER_Y - s.y * SCALE;
+          if (sx >= 0 && sx <= ASCII_W && sy >= 0 && sy <= ASCII_H) {
+            if (s.kind === "inf") {
+              if (theme.useInfOutline) {
+                ctx.fillStyle = theme.infShadow;
+                ctx.fillText(s.ch, sx + 0.8, sy + 0.8);
+              }
+              ctx.fillStyle = lerpRgbCss(theme.bgCenter, theme.sparkInf, clamp(fade * 1.25));
+            } else {
+              ctx.fillStyle = lerpRgbCss(theme.bgCenter, theme.sparkHeart, clamp(fade * 1.2));
+            }
+            ctx.fillText(s.ch, sx, sy);
+            glyphCount++;
+          }
+        }
+
+        // Actualización del HUD y línea activa del código Python
+        hudAccum += dt;
+        if (hudAccum >= 0.08 || paused) {
+          hudAccum = 0;
+          timeTopEl.textContent = `t ${t.toFixed(2)}s`;
+          statsLineEl.innerHTML = `bpm ${Math.round(BPM)} &nbsp; laps ${laps} &nbsp; sparks ${sparks.length}`;
+          sceneLineEl.innerHTML = `glyphs ${glyphCount.toLocaleString("en-US")} &nbsp; scene ${scene}`;
+          fpsLineEl.textContent = paused ? "paused" : `running · ${Math.round(fpsSmooth)} fps`;
+          if (showCode) updateActiveCodeLine(scene, t);
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      applyTheme(themeName);
+      resize();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
